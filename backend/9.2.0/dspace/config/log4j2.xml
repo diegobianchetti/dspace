@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  log4j2.xml — Configuração de logging do DSpace 9.2.0
+  Compatível com Log4j 2.x (usado pelo DSpace a partir da versão 7.x).
+
+  Variáveis de ambiente utilizadas:
+    LOG_LEVEL  — nível padrão de log (default: INFO)
+    LOG_DIR    — diretório de saída dos arquivos de log (default: /dspace/log)
+
+  Estratégia:
+    - Console  → stdout, adequado para coleta pelo daemon de container (docker logs)
+    - RollingFile → arquivo diário em LOG_DIR, retenção de 30 dias
+    - Frameworks verbosos (Hibernate, Spring, Apache, HikariCP) fixados em WARN
+    - org.dspace respeita LOG_LEVEL para facilitar debug pontual
+-->
+<Configuration status="WARN" monitorInterval="60">
+
+  <Properties>
+    <!-- Nível padrão; sobrescreva via -e LOG_LEVEL=DEBUG no docker run / compose -->
+    <Property name="LOG_LEVEL">${env:LOG_LEVEL:-INFO}</Property>
+    <!-- Diretório de logs; sobrescreva via -e LOG_DIR=/outro/path -->
+    <Property name="LOG_DIR">${env:LOG_DIR:-/dspace/log}</Property>
+    <!-- Padrão de linha: timestamp  nível  thread  logger — mensagem -->
+    <Property name="LOG_PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] %logger{36} - %msg%n</Property>
+  </Properties>
+
+  <Appenders>
+
+    <!-- ===== Console (stdout) ===== -->
+    <!-- Recomendado em containers: deixa o runtime coletar e rotacionar logs -->
+    <Console name="Console" target="SYSTEM_OUT">
+      <PatternLayout pattern="${LOG_PATTERN}"/>
+    </Console>
+
+    <!-- ===== RollingFile — rotação diária, retenção 30 dias ===== -->
+    <RollingFile name="RollingFile"
+                 fileName="${LOG_DIR}/dspace.log"
+                 filePattern="${LOG_DIR}/dspace-%d{yyyy-MM-dd}.log.gz">
+      <PatternLayout pattern="${LOG_PATTERN}"/>
+      <Policies>
+        <!-- Rota a cada virada de dia (00:00) -->
+        <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+      </Policies>
+      <DefaultRolloverStrategy>
+        <!-- Remove arquivos com mais de 30 dias -->
+        <Delete basePath="${LOG_DIR}" maxDepth="1">
+          <IfFileName glob="dspace-*.log.gz"/>
+          <IfLastModified age="30d"/>
+        </Delete>
+      </DefaultRolloverStrategy>
+    </RollingFile>
+
+  </Appenders>
+
+  <Loggers>
+
+    <!-- ===== Frameworks verbosos — fixados em WARN ===== -->
+
+    <!-- Hibernate ORM: evita flood de SQL gerado internamente -->
+    <Logger name="org.hibernate" level="WARN" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Logger>
+
+    <!-- Spring Framework: reduz ruído de context refresh e bean wiring -->
+    <Logger name="org.springframework" level="WARN" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Logger>
+
+    <!-- Apache Commons / HTTP Client -->
+    <Logger name="org.apache" level="WARN" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Logger>
+
+    <!-- HikariCP connection pool: evita mensagens de pool sizing -->
+    <Logger name="com.zaxxer.hikari" level="WARN" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Logger>
+
+    <!-- ===== DSpace — respeita LOG_LEVEL ===== -->
+    <!-- Ajuste via LOG_LEVEL=DEBUG para debug pontual sem alterar o arquivo -->
+    <Logger name="org.dspace" level="${LOG_LEVEL}" additivity="false">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Logger>
+
+    <!-- ===== Root logger — captura qualquer coisa não mapeada acima ===== -->
+    <Root level="${LOG_LEVEL}">
+      <AppenderRef ref="Console"/>
+      <AppenderRef ref="RollingFile"/>
+    </Root>
+
+  </Loggers>
+
+</Configuration>

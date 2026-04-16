@@ -1,0 +1,122 @@
+name: Build e push das imagens DSpace
+
+# Dispara em push de tag vX.Y.Z e manualmente via workflow_dispatch
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+env:
+  REGISTRY: ghcr.io/diegobianchetti/dspace
+
+jobs:
+  build-and-push:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+
+    # fail-fast desabilitado: falha de uma imagem não cancela as demais
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ── Backend Java (contexto = source DSpace; ver nota abaixo) ────────
+          # Em CI o contexto precisa ser o source do DSpace (privado).
+          # Localmente: make build-backend DSPACE_SRC=/caminho/do/source
+          # Para CI, configure um checkout privado ou use workflow_dispatch
+          # com o source disponível no runner.
+          - name: dspace
+            context: .
+            dockerfile: backend/9.2.0/Dockerfile
+            image: ghcr.io/diegobianchetti/dspace/dspace
+
+          # ── PostgreSQL 17 ────────────────────────────────────────────────────
+          - name: dspace-postgres
+            context: db/postgres-17
+            dockerfile: db/postgres-17/Dockerfile
+            image: ghcr.io/diegobianchetti/dspace/dspace-postgres
+
+          # ── Solr 9.8.1 ───────────────────────────────────────────────────────
+          # Os configsets devem estar commitados em solr/9.8.1/configsets/
+          # antes de criar a tag (populados localmente via make build-solr).
+          - name: dspace-solr
+            context: solr/9.8.1
+            dockerfile: solr/9.8.1/Dockerfile
+            image: ghcr.io/diegobianchetti/dspace/dspace-solr
+
+          # ── Angular runtime ──────────────────────────────────────────────────
+          - name: dspace-angular
+            context: angular/runtime
+            dockerfile: angular/runtime/Dockerfile
+            image: ghcr.io/diegobianchetti/dspace/dspace-angular
+
+    steps:
+      # ── Checkout do repo ────────────────────────────────────────────────────
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # ── Extrai versão da tag (v9.2.0 → 9.2.0); fallback 'dev' ──────────────
+      - name: Extrair versão
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "VERSION=dev" >> "${GITHUB_OUTPUT}"
+          fi
+
+      # ── Login no GHCR ────────────────────────────────────────────────────────
+      - name: Login no GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_TOKEN }}
+
+      # ── [solr] Verificar configsets commitados ───────────────────────────────
+      # Os configsets não são gerados em CI — devem ter sido populados
+      # localmente (make build-solr) e commitados antes da tag.
+      - name: Verificar configsets do Solr
+        if: matrix.name == 'dspace-solr'
+        run: |
+          echo "==> Verificando configsets em solr/9.8.1/configsets/ ..."
+          missing=0
+          for core in authority oai search statistics; do
+            if [ ! -d "solr/9.8.1/configsets/${core}" ]; then
+              echo "ERRO: configsets/${core} não encontrado." >&2
+              missing=1
+            fi
+          done
+          if [ "${missing}" -eq 1 ]; then
+            echo ""
+            echo "Execute localmente antes de criar a tag:"
+            echo "  make build-solr DSPACE_SRC=/caminho/do/source"
+            echo "  git add solr/9.8.1/configsets/"
+            echo "  git commit -m 'chore: atualiza configsets Solr'"
+            exit 1
+          fi
+          echo "Configsets OK: authority, oai, search, statistics"
+
+      # ── [angular] Build do frontend ──────────────────────────────────────────
+      # TODO: ajustar source do dist/
+      # A estratégia de build do frontend Angular em CI ainda não está definida.
+      # Opções:
+      #   a) Checkout privado do dspace-angular + npm ci + ng build
+      #   b) Artefato cacheado gerado em pipeline separado
+      #   c) dist/ pré-gerado e commitado (não recomendado para repos grandes)
+      - name: Build do frontend Angular
+        if: matrix.name == 'dspace-angular'
+        run: |
+          echo "TODO: build do frontend Angular não configurado em CI."
+          echo "O dist/ precisa estar disponível em angular/runtime/dist/ antes do docker build."
+          echo "Veja os comentários neste step para as opções disponíveis."
+          exit 1
+
+      # ── Build e push ─────────────────────────────────────────────────────────
+      - name: Build e push — ${{ matrix.name }}
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ matrix.image }}:${{ steps.version.outputs.VERSION }}

@@ -1,0 +1,29 @@
+# config.dev.yml — Configuração do DSpace Angular para ambiente de desenvolvimento
+#
+# Usado quando o container sobe sem config.yml gerado (dev local sem envsubst).
+# Aponta para o backend rodando em localhost:8080 e UI em localhost:4000.
+# NÃO usar em produção.
+
+# --- Interface web ---
+ui:
+  ssl: false
+  host: localhost
+  port: 4000
+  # Prefixo de URL da UI (/ para raiz)
+  nameSpace: /
+
+# --- Backend REST ---
+rest:
+  ssl: false
+  host: localhost
+  port: 8080
+  # Endpoint raiz da API REST do DSpace
+  nameSpace: /server
+
+# --- Tema ---
+# Usa apenas o tema padrão do DSpace.
+# Para múltiplos temas, adicionar entradas com handle ou regex.
+themes:
+  - name: dspace
+    handle: ''
+    regex: ''

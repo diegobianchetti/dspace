@@ -1,0 +1,73 @@
+##########################
+# SERVER CONFIGURATION   #
+##########################
+dspace.dir=/dspace
+dspace.server.url = https://${DOMAIN_NAME}/server
+dspace.server.ssr.url = ${dspace.server.url}
+dspace.ui.url = https://${DOMAIN_NAME}
+dspace.name = ${DSPACE_DISPLAY_NAME}
+default.language = pt-BR
+solr.server = http://dspacesolr:8983/solr
+
+##########################
+# DATABASE CONFIGURATION #
+##########################
+db.url = jdbc:postgresql://dspacedb:5432/dspace
+db.username = dspace
+db.password = ${POSTGRES_PASSWORD}
+db.maxconnections = 100
+
+#######################
+# EMAIL CONFIGURATION #
+#######################
+# Configure com seu provedor SMTP
+# Exemplo com SendGrid:
+# mail.server = smtp.sendgrid.net
+# mail.server.username = apikey
+# mail.server.password = SUA_API_KEY_AQUI
+# mail.server.port = 465
+# mail.extraproperties = mail.smtp.socketFactory.port=465, \
+#        mail.smtp.socketFactory.class=javax.net.ssl.SSLSocketFactory, \
+#        mail.smtp.socketFactory.fallback=false
+# mail.from.address = dspace@oogway.com.br
+# feedback.recipient = dspace@oogway.com.br
+# mail.admin = dspace@oogway.com.br
+# mail.helpdesk = ${mail.admin}
+# mail.helpdesk.name = Suporte
+
+########################
+# HANDLE CONFIGURATION #
+########################
+handle.prefix = ${HANDLE_PREFIX}
+
+#####################
+# REST API SETTINGS #
+#####################
+rest.cors.allowed-origins = ${dspace.ui.url}, http://dspace-angular:4000, http://${DOMAIN_NAME}:4000
+
+########################
+#  LDN INBOX SETTINGS  #
+########################
+ldn.enabled = true
+
+##################################################
+# Settings for item count (strength) information #
+##################################################
+webui.strengths.show = true
+webui.strengths.cache = true
+
+########################
+#   Sitemap settings   #
+########################
+sitemap.dir = ${dspace.dir}/sitemaps
+sitemap.path = sitemaps
+sitemap.cron = 0 15 1 * * ?
+
+# ======================================================
+# Google Analytics (opcional)
+# ======================================================
+#google.analytics.key =
+#google.analytics.track.downloads = true
+#google.analytics.filter.ips =
+#google.analytics.track.loggedin = true
+#google.analytics.exclude.adminpages = true

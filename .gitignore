@@ -1,0 +1,15 @@
+# Arquivos de sessão
+CLAUDE.md
+WORK_LOG.md
+
+# Arquivos gerados pelo build
+dist/
+*.tar.gz
+
+# Variáveis de ambiente locais
+.env
+.env.local
+
+# IDEs
+.idea/
+.vscode/

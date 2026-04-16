@@ -1,0 +1,30 @@
+# config.prod.yml.template — Template de configuração para produção
+#
+# Processado pelo entrypoint.sh via envsubst antes de iniciar o PM2.
+# Variáveis de ambiente obrigatórias:
+#   UI_HOST         — hostname/domínio público da UI    (ex: repositorio.exemplo.br)
+#   REST_HOST       — hostname/domínio público do REST  (ex: api.repositorio.exemplo.br)
+#   REST_NAMESPACE  — prefixo da API REST               (ex: /server)
+#
+# O entrypoint gera config.yml a partir deste template.
+# Nunca commitar config.yml — ele é gerado em runtime.
+
+# --- Interface web ---
+ui:
+  ssl: true
+  host: ${UI_HOST}
+  port: 443
+  nameSpace: /
+
+# --- Backend REST ---
+rest:
+  ssl: true
+  host: ${REST_HOST}
+  port: 443
+  nameSpace: ${REST_NAMESPACE}
+
+# --- Tema ---
+themes:
+  - name: dspace
+    handle: ''
+    regex: ''
