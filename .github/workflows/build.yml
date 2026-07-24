@@ -20,13 +20,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # ── Backend Java (contexto = source DSpace; ver nota abaixo) ────────
-          # Em CI o contexto precisa ser o source do DSpace (privado).
-          # Localmente: make build-backend DSPACE_SRC=/caminho/do/source
-          # Para CI, configure um checkout privado ou use workflow_dispatch
-          # com o source disponível no runner.
+          # ── Backend Java (contexto = source DSpace oficial) ─────────────────
+          # O contexto de build é o source oficial do DSpace, clonado no step
+          # "Fetch DSpace backend source" abaixo para ./dspace/.
           - name: dspace
-            context: .
+            context: ./dspace
             dockerfile: backend/9.2.0/Dockerfile
             image: ghcr.io/diegobianchetti/dspace/dspace
 
@@ -97,20 +95,40 @@ jobs:
           fi
           echo "Configsets OK: authority, oai, search, statistics"
 
-      # ── [angular] Build do frontend ──────────────────────────────────────────
-      # TODO: ajustar source do dist/
-      # A estratégia de build do frontend Angular em CI ainda não está definida.
-      # Opções:
-      #   a) Checkout privado do dspace-angular + npm ci + ng build
-      #   b) Artefato cacheado gerado em pipeline separado
-      #   c) dist/ pré-gerado e commitado (não recomendado para repos grandes)
-      - name: Build do frontend Angular
+      # ── [backend] Source do DSpace oficial ───────────────────────────────────
+      - name: Fetch DSpace backend source
+        if: matrix.name == 'dspace'
+        run: |
+          echo "==> Clonando DSpace backend (tag dspace-9.2)..."
+          git clone --depth 1 --branch dspace-9.2 \
+            https://github.com/DSpace/DSpace.git dspace
+
+      # ── [angular] Source e build do frontend ─────────────────────────────────
+      - name: Setup Node.js
+        if: matrix.name == 'dspace-angular'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch and build DSpace Angular
         if: matrix.name == 'dspace-angular'
         run: |
-          echo "TODO: build do frontend Angular não configurado em CI."
-          echo "O dist/ precisa estar disponível em angular/runtime/dist/ antes do docker build."
-          echo "Veja os comentários neste step para as opções disponíveis."
-          exit 1
+          echo "==> Clonando dspace-angular (tag dspace-9.2)..."
+          git clone --depth 1 --branch dspace-9.2 \
+            https://github.com/DSpace/dspace-angular.git dspace-angular
+
+          echo "==> Instalando dependências..."
+          cd dspace-angular
+          npm ci --legacy-peer-deps
+          npm install @popperjs/core --legacy-peer-deps
+
+          echo "==> Buildando dist/..."
+          npm run build:prod
+          cd ..
+
+          echo "==> Copiando dist/ para angular/runtime/dist/..."
+          mkdir -p angular/runtime/dist
+          cp -r dspace-angular/dist/. angular/runtime/dist/
 
       # ── Build e push ─────────────────────────────────────────────────────────
       - name: Build e push — ${{ matrix.name }}
