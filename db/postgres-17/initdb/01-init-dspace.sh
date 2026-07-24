@@ -12,6 +12,10 @@
 
 set -e
 
+# Fallback para demo/lab se a senha não foi passada em runtime.
+# Em produção, sempre defina POSTGRES_DSPACE_PASSWORD no compose/run.
+POSTGRES_DSPACE_PASSWORD="${POSTGRES_DSPACE_PASSWORD:-dspace}"
+
 echo "==> [01-init-dspace] Criando usuário dspace..."
 psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres <<-EOSQL
     CREATE USER dspace

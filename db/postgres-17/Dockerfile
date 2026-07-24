@@ -20,8 +20,9 @@ ENV TZ="America/Sao_Paulo"
 # --- Variáveis documentadas ---
 # POSTGRES_USER: superusuário do postgres (padrão da imagem oficial)
 ENV POSTGRES_USER=postgres
-# POSTGRES_DSPACE_PASSWORD: senha do usuário dspace — sobrescreva em produção
-ENV POSTGRES_DSPACE_PASSWORD=dspace
+# A senha do usuário dspace é definida em runtime via POSTGRES_DSPACE_PASSWORD.
+# Não há ENV/ARG hardcoded para evitar exposição no Dockerfile (Docker Scout).
+# Se não for passada, o script initdb usa fallback 'dspace' apenas em ambientes demo.
 
 # --- Locale pt_BR.UTF-8 ---
 # Necessário para CREATE DATABASE com LC_COLLATE/LC_CTYPE = pt_BR.UTF-8

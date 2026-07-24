@@ -26,6 +26,18 @@ Para `build-solr`, os configsets são copiados de `DSPACE_SRC/dspace/solr/`
 para `solr/9.8.1/configsets/` antes do `docker build`.
 Em CI, os configsets devem estar commitados antes da criação da tag.
 
+### Variáveis de ambiente do PostgreSQL
+
+A imagem `dspace-postgres` não hardcoded senhas no Dockerfile. Em produção,
+passe `POSTGRES_DSPACE_PASSWORD` no runtime:
+
+```bash
+docker run -e POSTGRES_DSPACE_PASSWORD=senha_segura ... ghcr.io/diegobianchetti/dspace/dspace-postgres:9.2.0
+```
+
+Se a variável não for passada, o script initdb usa o fallback `dspace` apenas
+para demo/lab. Nunca use o fallback em produção.
+
 ## Estrutura
 
 ```
