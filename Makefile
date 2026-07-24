@@ -15,8 +15,8 @@ RUNTIME := $(shell command -v podman 2>/dev/null || command -v docker 2>/dev/nul
 # ─── Variáveis configuráveis ──────────────────────────────────────────────────
 REGISTRY    ?= ghcr.io/diegobianchetti/dspace
 VERSION     ?= dev
-DSPACE_SRC  ?= $(HOME)/src/dspace/custom-DSpace
-ANGULAR_SRC ?= $(HOME)/src/dspace/dspace-angular-dspace-9.2
+DSPACE_SRC  ?= ./dspace
+ANGULAR_SRC ?= ./dspace-angular
 
 # ─── Nomes completos das imagens ──────────────────────────────────────────────
 IMG_BACKEND  = $(REGISTRY)/dspace:$(VERSION)
@@ -90,3 +90,22 @@ clean:
 	@echo "==> [clean] Removendo imagens locais (VERSION=$(VERSION))..."
 	-$(RUNTIME) rmi $(IMG_BACKEND) $(IMG_DB) $(IMG_SOLR) $(IMG_ANGULAR)
 	@echo "==> [clean] Concluído."
+
+## fetch-sources: baixa os sources oficiais do DSpace 9.2.0 (gitignored)
+fetch-sources:
+	@echo "==> [fetch] Baixando sources oficiais do DSpace 9.2.0..."
+	@if [ -d "dspace/.git" ]; then \
+		echo "    dspace/ já existe — pulando"; \
+	else \
+		echo "    -> git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/DSpace.git dspace"; \
+		git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/DSpace.git dspace; \
+	fi
+	@if [ -d "dspace-angular/.git" ]; then \
+		echo "    dspace-angular/ já existe — pulando"; \
+	else \
+		echo "    -> git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/dspace-angular.git dspace-angular"; \
+		git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/dspace-angular.git dspace-angular; \
+	fi
+	@echo "==> [fetch] Concluído."
+	@echo "    Para o frontend, gere o dist/ antes do build:"
+	@echo "      cd dspace-angular && npm ci && npm run build:prod"

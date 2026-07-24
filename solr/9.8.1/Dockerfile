@@ -13,7 +13,7 @@
 # Os 4 cores são criados automaticamente no primeiro start do container
 # pelo script /docker-entrypoint-initdb.d/01-create-cores.sh.
 
-FROM solr:9.8.1
+FROM docker.io/library/solr:9.8.1
 LABEL maintainer="diego@oogway.com.br"
 LABEL description="Solr 9.8.1 com configsets e cores do DSpace 9.2.0 pré-criados"
 

@@ -15,7 +15,7 @@
 #   - Prod: entrypoint.sh processa config/config.prod.yml.template via envsubst
 #           e gera config/config.yml antes de iniciar o PM2
 
-FROM node:20-alpine
+FROM docker.io/library/node:20-alpine
 LABEL maintainer="diego@oogway.com.br"
 LABEL description="DSpace Angular 9.2.0 — runtime Node/PM2, tema dspace padrão"
 

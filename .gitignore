@@ -13,3 +13,7 @@ dist/
 # IDEs
 .idea/
 .vscode/
+
+# Sources externos oficiais do DSpace (não versionados no repo público)
+/dspace/
+/dspace-angular/

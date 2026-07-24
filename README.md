@@ -91,9 +91,34 @@ Variáveis configuráveis via linha de comando:
 | Variável | Default | Descrição |
 |----------|---------|-----------|
 | `VERSION` | `dev` | Tag das imagens geradas |
-| `DSPACE_SRC` | `~/src/dspace/custom-DSpace` | Source do DSpace (backend + configsets Solr) |
-| `ANGULAR_SRC` | `~/src/dspace/dspace-angular-dspace-9.2` | Source Angular com `dist/` pré-gerado |
+| `DSPACE_SRC` | `./dspace` | Source oficial do DSpace backend (clone da tag `dspace-9.2`) |
+| `ANGULAR_SRC` | `./dspace-angular` | Source oficial do dspace-angular (clone da tag `dspace-9.2`) |
 | `REGISTRY` | `ghcr.io/diegobianchetti/dspace` | Registry de destino |
+
+## Sources externos
+
+O repo não inclui o source do DSpace. Baixe os repositórios oficiais na raiz do projeto:
+
+```bash
+make fetch-sources
+```
+
+Ou manualmente:
+
+```bash
+git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/DSpace.git dspace
+git clone --depth 1 --branch dspace-9.2 https://github.com/DSpace/dspace-angular.git dspace-angular
+```
+
+Para o frontend, gere o `dist/` antes do build da imagem:
+
+```bash
+cd dspace-angular
+npm ci
+npm run build:prod
+```
+
+Os diretórios `dspace/` e `dspace-angular/` são gitignored e nunca devem ser commitados.
 
 ## Decisões técnicas
 

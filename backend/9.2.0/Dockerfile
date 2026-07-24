@@ -17,10 +17,15 @@ ARG DOCKER_REGISTRY=docker.io
 FROM ${DOCKER_REGISTRY}/dspace/dspace-dependencies:${DSPACE_VERSION} AS build
 ARG TARGET_DIR=dspace-installer
 WORKDIR /app
+
+# A imagem base pode já executar como 'dspace'; voltamos para root
+# apenas para criar/chown os diretórios de build.
+USER root
 RUN mkdir /install \
     && chown -Rv dspace: /install \
     && chown -Rv dspace: /app
 USER dspace
+
 ADD --chown=dspace . /app/
 ENV MAVEN_FLAGS="-P-prod-environment -Denforcer.skip=true -Dcheckstyle.skip=true -Dlicense.skip=true -Dxml.skip=true"
 RUN mvn --no-transfer-progress package ${MAVEN_FLAGS} && \

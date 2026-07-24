@@ -10,7 +10,7 @@
 # ou:
 #   docker build -t dspace-postgres ./db/postgres-17
 
-FROM postgres:17
+FROM docker.io/library/postgres:17
 LABEL maintainer="diego@oogway.com.br"
 LABEL description="PostgreSQL 17 com locale pt_BR, pgcrypto e tuning dev/demo para DSpace 9.2.0"
 
