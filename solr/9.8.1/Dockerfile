@@ -25,6 +25,16 @@ USER root
 # Cada subdiretório corresponde a um core do DSpace.
 COPY --chown=solr:solr configsets/ /opt/solr/server/solr/configsets/
 
+# --- JARs extras necessários para os configsets do DSpace ---
+# Ex.: ICUFoldingFilterFactory exige lucene-analysis-icu + icu4j.
+# A imagem oficial do Solr disponibiliza esses JARs em analysis-extras.
+# Copiamos para o lib de cada configset para que o Solr carregue no classpath do core.
+RUN for cs in /opt/solr/server/solr/configsets/*; do \
+        mkdir -p "${cs}/lib" \
+        && cp /opt/solr/modules/analysis-extras/lib/*.jar "${cs}/lib/" \
+        && chown -R solr:solr "${cs}/lib"; \
+    done
+
 # --- Script de criação dos cores ---
 # Executado uma única vez pelo entrypoint quando $SOLR_HOME está vazio.
 # Usa `precreate-core` disponível no ambiente de initdb do Solr Docker.

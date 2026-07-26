@@ -20,7 +20,9 @@ LABEL maintainer="diego@oogway.com.br"
 LABEL description="DSpace Angular 9.2.0 — runtime Node/PM2, tema dspace padrão"
 
 # --- PM2 — gerenciador de processos para Node.js em produção ---
-RUN npm install -g pm2 \
+# gettext provides envsubst, used by entrypoint.sh to render config.prod.yml.template
+RUN apk add --no-cache gettext \
+    && npm install -g pm2 \
     && npm cache clean --force
 
 WORKDIR /app
